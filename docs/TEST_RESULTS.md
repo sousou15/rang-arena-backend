@@ -1,3 +1,20 @@
+# Vérifications V0.6.0
+
+Environnement : Linux, Python 3.12, PostgreSQL 16 (serveur local), Godot 4.7.2 stable officiel.
+Docker est présent mais le registre Docker Hub est inaccessible depuis cet environnement :
+les images n'ont pas pu être construites (`docker compose config` validé, profil `jeu` compris).
+
+| Vérification | Résultat |
+|---|---|
+| pytest (18 tests V0.5 + 7 tests V0.6 : tickets, usage unique concurrent, expiration, remplacement, fiche interne et propriété, ordre des sorts, migration 0002 avec données V0.5) | 25/25 OK |
+| `own_character_id` dans l'historique (test_matches) | OK |
+| alembic upgrade 0001 → 0002 sur la base de développement, `alembic check` | OK |
+| ruff check, ruff format --check | OK |
+| API servie par uvicorn + seed, puis tests de bout en bout du dépôt rang-arena (`tests/e2e_comptes.sh`) : connexion, tickets, fiches lues par le serveur, deux combats privés et un entraînement enregistrés, historique et statistiques | OK |
+| Contrôle SQL après E2E : vainqueur, tours, durée, dégâts par personnage, 6 tickets consommés une fois | OK |
+
+À effectuer chez toi : build Docker Desktop (API et profil `jeu`), parcours Windows complet.
+
 # Vérifications V0.5.0
 
 Environnement de développement disponible : Linux, Python 3.12.16,

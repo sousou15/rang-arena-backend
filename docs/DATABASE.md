@@ -1,6 +1,6 @@
 # PostgreSQL — Schéma V0.5
 
-Révision Alembic `0001`. Sept tables métier/techniques, plus `alembic_version`.
+Révisions Alembic `0001` puis `0002` (V0.6). Huit tables métier/techniques, plus `alembic_version`.
 Toutes les dates utilisent TIMESTAMPTZ. UUID pour les entités durables.
 Les mots de passe et jetons bruts ne sont jamais stockés.
 
@@ -64,6 +64,20 @@ Supprimée lors du logout ou du changement de credentials.
 Le token brut est transmis uniquement dans le courriel. Une demande de même type invalide
 la précédente. Les tokens expirés sont purgés avec scripts.cleanup.
 
+## game_tickets (V0.6, révision 0002)
+
+| Champ | Type |
+|---|---|
+| digest | VARCHAR(64) PK, SHA-256 du ticket |
+| account_id | UUID FK accounts, CASCADE, index |
+| created_at | TIMESTAMPTZ |
+| expires_at | TIMESTAMPTZ, index |
+| used_at | TIMESTAMPTZ nullable |
+
+Ticket de connexion au serveur de jeu, à usage unique. Le ticket brut n'est jamais stocké.
+Une nouvelle demande marque les anciens tickets non utilisés comme utilisés.
+`scripts.cleanup` supprime les tickets expirés.
+
 ## characters
 
 | Champ | Type |
@@ -97,8 +111,9 @@ JSONB sorts (exemple Flambeur) :
 ["flambade","sang_brulant","aura_sang","ruee","rage","fournaise","rondache","pas","souffle","bandage"]
 ```
 
-Les six sorts de classe sont obligatoires, quatre communs parmi six, sans doublons.
-L'ordre de tous les sorts est conservé. Le catalogue est versionné dans le code backend.
+Ordre fixe (V0.6) : les six sorts de classe dans l'ordre du catalogue, puis quatre communs
+distincts parmi six, dans l'ordre choisi. La migration `0002` a réordonné les personnages créés
+en V0.5 (sorts de classe remis dans l'ordre du catalogue, communs dans leur ordre d'origine). Le catalogue est versionné dans le code backend.
 
 ## matches
 

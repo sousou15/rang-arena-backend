@@ -1,4 +1,10 @@
-"""Stable resource identifiers from rang-arena tag v0.4 (4da0435)."""
+"""Stable resource identifiers from rang-arena tag v0.4 (4da0435).
+
+The Godot server compares this catalogue with its own at start-up
+(GET /characters/catalogue) and refuses to run if they differ.
+"""
+
+CATALOGUE_VERSION = "0.4"
 
 CLASSES: dict[str, tuple[str, ...]] = {
     "flambeur": ("flambade", "sang_brulant", "aura_sang", "ruee", "rage", "fournaise"),
@@ -21,9 +27,18 @@ def default_spells(class_id: str) -> list[str]:
 
 
 def spells_valid(class_id: str, spells: list[str]) -> bool:
-    selected = set(spells)
+    # Fixed Godot order: the six class spells in catalogue order, then four
+    # distinct common spells in the order chosen by the player.
+    commons = spells[6:]
     return (
-        len(spells) == len(selected) == 10
-        and set(CLASSES[class_id]).issubset(selected)
-        and len(selected.intersection(COMMON_SPELLS)) == 4
+        len(spells) == 10
+        and tuple(spells[:6]) == CLASSES[class_id]
+        and len(set(commons)) == 4
+        and set(commons).issubset(COMMON_SPELLS)
     )
+
+
+def canonical_spells(class_id: str, spells: list[str]) -> list[str]:
+    """Reorder a valid V0.5 spell list into the fixed Godot order."""
+    commons = [spell for spell in spells if spell in COMMON_SPELLS]
+    return [*CLASSES[class_id], *commons]

@@ -25,8 +25,11 @@ Documents et messages destinés au joueur : français quand cela s'applique.
 
 ## Périmètres
 
-V0.5 = backend autonome. Le dépôt Godot v0.4 est `sousou15/rang-arena`.
-V0.6 = intégrer API et Godot, serveur Docker, tickets ENet, verrouillage des parties actives.
+V0.5 = backend autonome.
+V0.6 = intégration avec `sousou15/rang-arena` 0.6 : tickets ENet, fiches officielles lues par le
+serveur de jeu, résultats officiels, service Compose facultatif `jeu`. Le serveur Godot garantit
+une seule partie par compte ; une table de présence côté API viendra avec plusieurs serveurs.
+L'ordre des sorts est celui de Godot (6 de classe dans l'ordre du catalogue, puis 4 communs).
 V0.7 = launcher, design Rang Arena (mauve/cuivre/doré), projet indépendant.
 
 Lancer : docker compose up -d --build --wait

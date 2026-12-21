@@ -51,6 +51,25 @@ services:
     volumes:
       - mailpit_data:/data
     restart: unless-stopped
+  # Serveur de jeu Godot (facultatif) : docker compose --profile jeu up -d --build --wait
+  # Le dépôt rang-arena doit être à côté de celui-ci (ou GAME_REPO_PATH).
+  jeu:
+    profiles: ["jeu"]
+    build:
+      context: ${GAME_REPO_PATH:-../rang-arena}
+      dockerfile: Dockerfile.serveur
+    environment:
+      RANG_API_URL: http://api:8000
+      RANG_SERVER_KEY: ${SERVER_API_KEY}
+    ports:
+      - "${GAME_BIND:-127.0.0.1}:${GAME_SERVER_PORT:-7777}:7777/udp"
+    volumes:
+      - jeu_data:/donnees
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
 volumes:
   postgres_data:
   mailpit_data:
+  jeu_data:

@@ -21,7 +21,10 @@ def test_character_crud_and_ownership(client):
         ).status_code
         == 409
     )
-    spells = list(reversed(c["spells"]))
+    reordered = list(reversed(c["spells"]))
+    assert http.patch(url, headers=a, json={"spells": reordered}).status_code == 422
+    # Fixed Godot order: class spells unchanged, the four commons may be swapped or replaced.
+    spells = [*c["spells"][:6], "bandage", "tir", "pas", "rondache"]
     updated = http.patch(url, headers=a, json={"spells": spells, "colors": {"color_2": "#FFAAFF"}})
     assert updated.status_code == 200 and updated.json()["spells"] == spells
     assert updated.json()["colors"]["color_1"] == "#AAEEFF"

@@ -3,7 +3,13 @@ from uuid import UUID
 from fastapi import APIRouter, Query, Response
 
 from app.auth.dependencies import CurrentAccount
-from app.characters.catalogue import CLASSES, COLOR_SLOTS, COMMON_SPELLS, default_colors
+from app.characters.catalogue import (
+    CATALOGUE_VERSION,
+    CLASSES,
+    COLOR_SLOTS,
+    COMMON_SPELLS,
+    default_colors,
+)
 from app.characters.schemas import (
     CharacterCreate,
     CharacterList,
@@ -29,6 +35,8 @@ router = APIRouter(prefix="/characters", tags=["Characters"])
 @router.get("/catalogue")
 def catalogue():
     return {
+        "catalogue_version": CATALOGUE_VERSION,
+        "spell_order": "class spells in catalogue order, then four common spells",
         "classes": [{"id": key, "spells": values} for key, values in CLASSES.items()],
         "common_spells": COMMON_SPELLS,
         "required_common_spells": 4,

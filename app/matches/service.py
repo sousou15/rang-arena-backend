@@ -115,7 +115,17 @@ def list_matches(
             .limit(limit)
         )
     )
+    for match in matches:
+        mark_own(match, account_id)
     return {"total": count, "offset": offset, "limit": limit, "matches": matches}
+
+
+def mark_own(match: Match, account_id: UUID) -> Match:
+    # Plain attribute read by MatchRead; never persisted.
+    match.own_character_id = next(
+        (p.character_id for p in match.participants if p.account_id == account_id), None
+    )
+    return match
 
 
 def read_match(db: Session, account_id: UUID, match_id: UUID) -> Match:
@@ -126,4 +136,4 @@ def read_match(db: Session, account_id: UUID, match_id: UUID) -> Match:
     )
     if match is None:
         raise HTTPException(404, "Match not found")
-    return match
+    return mark_own(match, account_id)

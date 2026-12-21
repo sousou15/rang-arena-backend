@@ -1,10 +1,11 @@
-# Rang Arena Backend — V0.5.0
+# Rang Arena Backend — V0.6.0
 
 API REST indépendante du jeu Godot. Comptes vérifiés par email, sessions, personnages,
 configuration des sorts, historique et statistiques PvP dans PostgreSQL.
 
-Le dépôt du jeu `sousou15/rang-arena` reste en V0.4. La connexion Godot ↔ API, le launcher,
-le site public et l'hébergement seront développés séparément. Tout le contenu du jeu est gratuit
+Depuis la V0.6, le jeu `sousou15/rang-arena` 0.6 se connecte à cette API : connexion, personnages,
+tickets de jeu, résultats officiels et historique. Le launcher, le site public et l'hébergement
+seront développés séparément. Tout le contenu du jeu est gratuit
 pour cette première version. Ce projet est destiné aux essais locaux.
 
 ## 1. Prérequis
@@ -119,7 +120,8 @@ Toujours dans Swagger, exécute `POST /api/v1/characters` avec :
 }
 ```
 
-Les autres couleurs et les dix sorts disposent de valeurs initiales. Liste avec
+Les autres couleurs et les dix sorts disposent de valeurs initiales. Les sorts suivent l'ordre fixe
+du jeu : les six sorts de la classe dans l'ordre du catalogue, puis quatre sorts communs. Liste avec
 `GET /api/v1/characters`. Le catalogue de la V0.4 est consultable dans
 `GET /api/v1/characters/catalogue`.
 
@@ -138,7 +140,23 @@ Connecte-toi au premier compte puis effectue `GET /api/v1/statistics/me` et
 `GET /api/v1/matches`. Tu devrais voir 3 parties et 2 victoires pour ce compte
 (sur une base fraîche). Les résultats de démonstration ne sont pas de vraies parties.
 
-## 4. Examiner PostgreSQL
+## 4. Jouer avec Godot (V0.6)
+
+Le serveur de jeu doit connaître l'API et la clé serveur (`SERVER_API_KEY` du .env) :
+
+```text
+# Natif (dépôt rang-arena) : RANG_SERVER_KEY = SERVER_API_KEY
+.\lancer_serveur.ps1 -Godot "C:\chemin\Godot_v4.7.2-stable_win64.exe"
+# Ou dans Docker, avec le dépôt rang-arena à côté de celui-ci :
+docker compose --profile jeu up -d --build --wait
+```
+
+Le service `jeu` télécharge Godot 4.7.2 pendant le build, publie UDP 7777 sur 127.0.0.1
+(`GAME_BIND`, `GAME_SERVER_PORT`) et garde ses résultats en attente dans le volume `jeu_data`.
+`GAME_SERVER_HOST`/`GAME_SERVER_PORT` sont aussi renvoyés avec chaque ticket (pour le futur launcher).
+Chaque client se connecte avec un compte différent. Voir le README du jeu.
+
+## 5. Examiner PostgreSQL
 
 ### Terminal
 
@@ -169,7 +187,7 @@ Connexion PostgreSQL :
 Utilise le mot de passe défini dans .env si tu l'as changé. Le port reste lié à 127.0.0.1.
 Pour supprimer cette exposition, exécute ensuite `docker compose up -d` sans l'override.
 
-## 5. Arrêt, redémarrage, tests
+## 6. Arrêt, redémarrage, tests
 
 ```text
 docker compose down
@@ -185,7 +203,7 @@ conserver tes données. Cette commande supprime les volumes du projet.
 Les tests utilisent une base dédiée se terminant par `_test`, un schéma temporaire
 et un SMTP de test. Ils n'envoient rien à Mailpit et ne modifient pas tes comptes.
 
-## 6. GitHub
+## 7. GitHub
 
 Si ton dépôt privé `rang-arena-backend` existe, clone-le près de `rang_arena`, copie
 le contenu du ZIP à sa racine en conservant .git. Puis :
@@ -204,7 +222,7 @@ git tag -a v0.5 -m "Rang Arena backend v0.5"
 git push origin v0.5
 ```
 
-## 7. Suite et documents
+## 8. Suite et documents
 
 - [ARCHITECTURE.md](docs/ARCHITECTURE.md) — Services, contrats et décisions.
 - [DATABASE.md](docs/DATABASE.md) — Tables et schéma.
@@ -214,5 +232,5 @@ git push origin v0.5
 - [AGENTS.md](AGENTS.md) — Conventions pour les futurs développeurs.
 - [CHANGELOG.md](CHANGELOG.md) — Historique des versions.
 
-Le launcher, le site web public, l'intégration de Godot, la gestion d'une partie active
+Le launcher, le site web public, une table de présence pour plusieurs serveurs de jeu, HTTPS/DTLS
 et la vraie personnalisation des matériaux 3D seront traités ultérieurement.

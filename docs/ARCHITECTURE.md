@@ -1,4 +1,4 @@
-# Architecture V0.5
+# Architecture V0.6
 
 ## Services
 
@@ -7,7 +7,8 @@ flowchart TD
     Swagger["Swagger / client HTTP"] --> API["FastAPI"]
     API --> DB[("PostgreSQL 16")]
     API --> Mail["Mailpit / SMTP"]
-    Godot["Futur serveur Godot"] -.-> API
+    Client["Client Godot"] --> API
+    Godot["Serveur Godot (ENet)"] --> API
     Launcher["Futur launcher"] -.-> API
 ```
 
@@ -69,27 +70,41 @@ Mailpit stocke des emails locaux. Le passage à un SMTP réel relève du déploi
 L'envoi se fait après commit en mode synchrone. Une panne SMTP est loggée sans donnée
 personnelle et le joueur pourra demander un nouveau lien. Pas de queue email en V0.5.
 
-## Frontière avec le jeu (V0.6)
+## Intégration avec le jeu (V0.6)
 
-Le catalogue est la liste des IDs de ressources lue dans le tag v0.4 de Rang Arena
-(commit 4da0435). Les modèles et animations ne sont pas concernés.
+```mermaid
+sequenceDiagram
+    participant C as Client Godot
+    participant A as API
+    participant S as Serveur Godot
+    C->>A: POST /auth/login, GET /characters
+    C->>A: POST /game/tickets (Bearer)
+    A-->>C: ticket (60 s, usage unique)
+    C->>S: ENet bonjour {ticket}
+    S->>A: POST /internal/game/tickets/redeem (X-Server-Key)
+    A-->>S: account_id, display_name
+    S-->>C: bonjour {jeton de reprise}
+    C->>S: creer / rejoindre {personnage}
+    S->>A: GET /internal/characters/{id}?account_id=
+    Note over S: fiche relue au lancement puis figée
+    S->>A: POST /internal/matches (file durable, mêmes UUID et contenu)
+    C->>A: GET /matches, /statistics
+```
 
-- Utiliser account UUID et character UUID en complément des identifiants locaux ENet.
-- Utiliser un UUID durable et stable pour chaque instance de combat, même après redémarrage.
-- Lier l'authentification du serveur Godot à FastAPI. Prévoir un ticket de connexion court
-  et à usage unique pour ENet, transport sécurisé et invalidation des anciennes connexions.
-- Les clients ne doivent jamais posséder la clé serveur d'enregistrement des matchs.
-- Le serveur Godot transmet le résultat officiel au backend une fois le combat terminé.
-- Il conserve le même payload et UUID pour les nouvelles tentatives après un échec.
-- Gérer un tampon durable de résultats en cas d'indisponibilité API, puis réessayer.
-- Verrouiller les modifications de configuration et suppressions de personnages pendant leur
-  participation active. Le backend autonome ne connaît pas les parties actives de la V0.4.
-- Conserver les règles de la V0.4 : pas d'abandon volontaire, place réservée pendant toute
-  la partie, reprise du contrôle et résultats consultables indépendamment.
-- Établir le format d'authentification du launcher (V0.7), avec stockage sécurisé du refresh
-  token dans le coffre de l'OS. Aucun mot de passe dans la ligne de commande ou les logs.
-
-Ces tâches sont des contrats d'intégration futurs. La V0.5 ne modifie aucun fichier Godot.
+- Le serveur Godot reste seul juge du combat. L'API ne connaît ni salons ni combats en cours.
+- Les reconnexions ENet utilisent un jeton de reprise émis par le serveur de jeu, sans passer par
+  l'API : une indisponibilité de l'API ne coupe pas une partie en cours.
+- Une seule session ENet par compte (la plus récente remplace l'ancienne) : un compte ne participe
+  qu'à une partie. Avec plusieurs serveurs de jeu, une table de présence côté API sera nécessaire.
+- Pas de verrou sur les personnages pendant un combat : le serveur fige une copie au lancement et
+  l'API accepte les résultats de personnages supprimés.
+- Le serveur de jeu compare le catalogue de l'API au sien au démarrage et refuse de tourner s'ils
+  diffèrent (même classes, même sorts, même ordre).
+- Les clients ne possèdent jamais la clé serveur ; le serveur la lit dans `RANG_SERVER_KEY`.
+- Le futur launcher remplacera l'écran de connexion du jeu : il lui suffira de fournir la session
+  (stockée dans le coffre du système) ; tickets et serveur de jeu ne changent pas.
+- Avant Internet : HTTPS devant l'API, DTLS pour ENet (tickets et jetons circulent en clair
+  aujourd'hui), revue de sécurité.
 
 ## Décisions supplémentaires
 

@@ -86,6 +86,8 @@ class MatchRead(BaseModel):
     duration_seconds: int
     turns: int
     participants: list[ParticipantRead]
+    # Character of the requesting account in this match (account ids stay private).
+    own_character_id: UUID | None = None
 
 
 class MatchPage(BaseModel):

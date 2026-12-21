@@ -11,6 +11,8 @@ from app.characters.schemas import CharacterCreate, CharacterUpdate
 from app.core.config import get_settings
 from app.core.time import utcnow
 
+SPELL_RULE = "Use the six class spells in catalogue order followed by four distinct common spells"
+
 
 def owned_character(
     db: Session, account_id: UUID, character_id: UUID, *, include_deleted: bool = False
@@ -56,7 +58,7 @@ def create_character(db: Session, account_id: UUID, data: CharacterCreate) -> Ch
         raise HTTPException(409, "Character limit reached")
     spells = data.spells or default_spells(data.class_id)
     if not spells_valid(data.class_id, spells):
-        raise HTTPException(422, "Select the six class spells and four distinct common spells")
+        raise HTTPException(422, SPELL_RULE)
     character = Character(
         account_id=account_id,
         name=data.name,
@@ -79,7 +81,7 @@ def create_character(db: Session, account_id: UUID, data: CharacterCreate) -> Ch
 def update_character(db: Session, character: Character, data: CharacterUpdate) -> Character:
     if data.spells is not None:
         if not spells_valid(character.class_id, data.spells):
-            raise HTTPException(422, "Select the six class spells and four distinct common spells")
+            raise HTTPException(422, SPELL_RULE)
         character.spells = data.spells
     if data.colors is not None:
         character.colors = character.colors | data.colors

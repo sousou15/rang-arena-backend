@@ -90,6 +90,21 @@ PATCH (modification partielle de couleurs, remplacement de la liste de sorts ent
 Le champ last_used_at se met à jour via select. La liste inclut last_character_id et limit.
 Aucun champ account_id, name ou class_id n'est modifiable par PATCH.
 
+Ordre des sorts (V0.6) : les six sorts de la classe **dans l'ordre du catalogue**, puis quatre
+sorts communs distincts dans l'ordre choisi. Tout autre ordre est refusé (422). Le catalogue
+expose `catalogue_version` et la règle `spell_order`.
+
+## Jeu (V0.6)
+
+| Méthode | Route | Auth | Réponse |
+|---|---|---|---|
+| POST | /game/tickets | Bearer | 201 `{ticket, expires_in, server: {host, port}}` |
+
+Le ticket est opaque, à usage unique, valable `GAME_TICKET_SECONDS` (60 s). Une nouvelle demande
+annule le ticket précédent non utilisé. Le client le présente au serveur Godot dans son bonjour
+ENet ; il ne présente jamais son access token. `server` reprend `GAME_SERVER_HOST`/`GAME_SERVER_PORT`.
+Limite : 120 tickets par heure et par compte.
+
 ## Historique et statistiques
 
 | Méthode | Route | Auth |
@@ -100,6 +115,8 @@ Aucun champ account_id, name ou class_id n'est modifiable par PATCH.
 | GET | /statistics/me | Bearer |
 | GET | /statistics/characters/{id} | Bearer |
 
+Chaque match porte `own_character_id` : le personnage du compte qui consulte (les identifiants de
+compte des autres participants ne sont jamais exposés).
 Limit 1..100, offset >=0, mode facultatif private/training. Seuls les matchs auxquels
 le compte a participé sont consultables. Même les personnages supprimés conservent
 leurs statistiques. Les participants ne divulguent pas d'email, de mot de passe ni de token.
@@ -156,9 +173,18 @@ Les équipes sont équilibrées (1 à 5), identifiants uniques de comptes et de 
 Un personnage supprimé peut encore être référencé pour préserver un résultat tardif.
 Le gagnant est déclaré par le serveur autorisé. L'API ne recalcule pas les règles de combat.
 
-## Pour V0.6
+## Routes du serveur de jeu (X-Server-Key)
 
-Le serveur Godot devra faire valider l'identité du compte avant de joindre ENet, récupérer
-les personnages et garantir qu'une seule partie est active par compte. L'API V0.5 ne reçoit
-pas les événements de partie en cours. Les tickets de jeu et la protection des mutations
-hors combat feront partie de l'intégration, au même titre que les retries de résultats.
+| Méthode | Route | Réponse |
+|---|---|---|
+| POST | /internal/game/tickets/redeem `{"ticket": "…"}` | 200 `{account_id, username, display_name}` ; 401 ticket inconnu, expiré ou déjà utilisé |
+| GET | /internal/characters/{id}?account_id=UUID | 200 `{id, account_id, name, class_id, colors, spells}` ; 404 si absent, supprimé ou d'un autre compte |
+| POST | /internal/matches | voir ci-dessus |
+
+La consommation d'un ticket est atomique (un seul `UPDATE … RETURNING`) : deux serveurs ou deux
+requêtes simultanées ne peuvent pas l'utiliser deux fois.
+
+Le serveur Godot lit la fiche d'un personnage à l'entrée dans un salon puis au lancement du combat,
+et la fige ensuite : modifier ou supprimer un personnage pendant un combat n'a pas d'effet sur lui.
+Il garantit une seule session, donc une seule partie, par compte. Les résultats sont déposés par
+une file durable (mêmes UUID et contenu à chaque essai, idempotence 200/409).

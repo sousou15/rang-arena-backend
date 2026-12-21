@@ -89,8 +89,8 @@ def client(pg_schema):
     with get_engine().begin() as conn:
         conn.execute(
             text(
-                "TRUNCATE match_participants, matches, characters, email_tokens, "
-                "auth_sessions, rate_limits, accounts CASCADE"
+                "TRUNCATE match_participants, matches, game_tickets, characters, "
+                "email_tokens, auth_sessions, rate_limits, accounts CASCADE"
             )
         )
     inbox.messages.clear()

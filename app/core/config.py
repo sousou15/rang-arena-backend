@@ -35,6 +35,10 @@ class Settings(BaseSettings):
     activation_hours: int = Field(default=24, ge=1, le=168)
     reset_minutes: int = Field(default=30, ge=1, le=1440)
     max_characters: int = Field(default=10, ge=1, le=100)
+    game_ticket_seconds: int = Field(default=60, ge=10, le=600)
+    # Address returned with each ticket: where the client should open ENet.
+    game_server_host: str = "127.0.0.1"
+    game_server_port: int = Field(default=7777, ge=1, le=65535)
     enable_docs: bool = True
 
     @model_validator(mode="after")

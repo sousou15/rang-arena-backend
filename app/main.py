@@ -11,6 +11,8 @@ from app.auth.routes import router as auth
 from app.characters.routes import router as characters
 from app.core.config import get_settings
 from app.database.session import DB
+from app.game.routes import internal as game_internal
+from app.game.routes import router as game
 from app.matches.routes import internal
 from app.matches.routes import router as matches
 from app.statistics.routes import router as statistics
@@ -20,14 +22,14 @@ LOG = logging.getLogger(__name__)
 settings = get_settings()
 app = FastAPI(
     title="Rang Arena API",
-    version="0.5.0",
+    version="0.6.0",
     description="Comptes, personnages et historique de Rang Arena.",
     docs_url="/docs" if settings.enable_docs else None,
     redoc_url="/redoc" if settings.enable_docs else None,
     openapi_url="/openapi.json" if settings.enable_docs else None,
 )
 
-for router in (auth, accounts, characters, matches, statistics, internal):
+for router in (auth, accounts, characters, game, matches, statistics, internal, game_internal):
     app.include_router(router, prefix="/api/v1")
 
 

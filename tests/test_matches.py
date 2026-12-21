@@ -76,6 +76,10 @@ def test_results_stats_history(client):
     details = http.get(path(f"/matches/{data['id']}"), headers=a).json()
     assert details["duration_seconds"] == 600 and details["team_size"] == 1
     assert details["participants"][0]["name"] == "TestHero"
+    assert details["own_character_id"] == c1["id"]
+    assert all(m["own_character_id"] == c1["id"] for m in history.json()["matches"])
+    detail_b = http.get(path(f"/matches/{data['id']}"), headers=b).json()
+    assert detail_b["own_character_id"] == c2["id"]
     assert http.get(path(f"/matches/{data['id']}"), headers=other).status_code == 404
     assert http.get(path(f"/statistics/characters/{c1['id']}"), headers=other).status_code == 404
     assert (
