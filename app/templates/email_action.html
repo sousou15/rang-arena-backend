@@ -1,0 +1,24 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Rang Arena</title>
+<style>
+body{background:#1b1128;color:#f4e3cd;font:18px Georgia,serif;min-height:90vh;display:grid;place-items:center}
+main{width:min(90%,480px);box-sizing:border-box;border:2px solid #bc925f;border-radius:14px;padding:30px;background:#302039}
+h1{color:#e8c486;font-size:28px}input,button{box-sizing:border-box;width:100%;padding:12px;margin:10px 0;border-radius:6px;border:1px solid #d6ad72}button{background:#823b86;color:white;font:inherit;cursor:pointer}
+</style></head><body><main>
+<p style="letter-spacing:3px;color:#d9ad76">RANG ARENA</p>
+<h1>{{ title }}</h1>
+{% if message %}<p>{{ message }}</p>{% endif %}
+{% if token %}
+<form method="post" action="/api/v1/auth/email-action/confirm">
+<input type="hidden" name="token" value="{{ token }}">
+<input type="hidden" name="action" value="{{ action }}">
+{% if action == 'reset' %}
+<label for="password">Nouveau mot de passe (12 à 128 caractères)</label>
+<input id="password" type="password" name="new_password" minlength="12" maxlength="128" autocomplete="new-password" required>
+{% endif %}
+<button type="submit">Confirmer</button>
+</form>
+{% endif %}
+</main></body></html>
