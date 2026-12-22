@@ -30,6 +30,9 @@ V0.6 = intégration avec `sousou15/rang-arena` 0.6 : tickets ENet, fiches offici
 serveur de jeu, résultats officiels, service Compose facultatif `jeu`. Le serveur Godot garantit
 une seule partie par compte ; une table de présence côté API viendra avec plusieurs serveurs.
 L'ordre des sorts est celui de Godot (6 de classe dans l'ordre du catalogue, puis 4 communs).
+V0.6.3 = amis (`friendships`, migration 0003) ; présence et invitations gérées par le serveur de
+jeu. Le verrou de compte est `FOR NO KEY UPDATE` : ne pas revenir à `FOR UPDATE` (interblocage
+avec les clés étrangères vers `accounts`).
 V0.7 = launcher, design Rang Arena (mauve/cuivre/doré), projet indépendant.
 
 Lancer : docker compose up -d --build --wait

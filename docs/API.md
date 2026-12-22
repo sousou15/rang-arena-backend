@@ -105,6 +105,24 @@ annule le ticket précédent non utilisé. Le client le présente au serveur God
 ENet ; il ne présente jamais son access token. `server` reprend `GAME_SERVER_HOST`/`GAME_SERVER_PORT`.
 Limite : 120 tickets par heure et par compte.
 
+## Amis (V0.6.3)
+
+| Méthode | Route | Auth | Réponse |
+|---|---|---|---|
+| GET | /friends | Bearer | 200 `{friends: [{account_id, display_name, class_id, since}], incoming: [...], outgoing: [...]}` |
+| POST | /friends/requests `{"tag": "Nom#0042"}` | Bearer | 201 `{account_id, display_name, status: "pending"}` ; 200 `status: "accepted"` si l'autre compte avait déjà demandé |
+| POST | /friends/{account_id}/accept | Bearer | 200 `{account_id, display_name, status: "accepted"}` |
+| POST | /friends/{account_id}/decline | Bearer | 204 |
+| DELETE | /friends/{account_id} | Bearer | 204 (retire un ami ou annule sa propre demande) |
+
+- Le tag est insensible à la casse pour le nom ; seuls les comptes vérifiés sont trouvés.
+- 404 joueur introuvable ou rien à accepter/refuser/retirer ; 409 déjà amis ; 422 soi-même ou
+  format invalide ; 429 au-delà de 30 demandes par heure et par compte.
+- `incoming`/`outgoing` contiennent `{account_id, display_name, created_at}`.
+- `class_id` : classe du personnage vivant le plus récemment utilisé (ou créé) de l'ami, `null`
+  s'il n'en a pas. La présence (en ligne, en salon, en combat) n'est pas dans l'API : elle vient
+  du serveur de jeu.
+
 ## Historique et statistiques
 
 | Méthode | Route | Auth |
@@ -180,6 +198,7 @@ Le gagnant est déclaré par le serveur autorisé. L'API ne recalcule pas les r�
 | POST | /internal/game/tickets/redeem `{"ticket": "…"}` | 200 `{account_id, username, display_name}` ; 401 ticket inconnu, expiré ou déjà utilisé |
 | GET | /internal/characters/{id}?account_id=UUID | 200 `{id, account_id, name, class_id, colors, spells}` ; 404 si absent, supprimé ou d'un autre compte |
 | POST | /internal/matches | voir ci-dessus |
+| GET | /internal/accounts/{id}/friends | 200 `{"friends": [UUID, …]}` (amitiés acceptées, V0.6.3) |
 
 La consommation d'un ticket est atomique (un seul `UPDATE … RETURNING`) : deux serveurs ou deux
 requêtes simultanées ne peuvent pas l'utiliser deux fois.

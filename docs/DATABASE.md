@@ -1,4 +1,4 @@
-# PostgreSQL — Schéma V0.5
+# PostgreSQL — Schéma V0.6.3
 
 Révisions Alembic `0001` puis `0002` (V0.6). Huit tables métier/techniques, plus `alembic_version`.
 Toutes les dates utilisent TIMESTAMPTZ. UUID pour les entités durables.
@@ -77,6 +77,24 @@ la précédente. Les tokens expirés sont purgés avec scripts.cleanup.
 Ticket de connexion au serveur de jeu, à usage unique. Le ticket brut n'est jamais stocké.
 Une nouvelle demande marque les anciens tickets non utilisés comme utilisés.
 `scripts.cleanup` supprime les tickets expirés.
+
+## friendships (V0.6.3, révision 0003)
+
+| Champ | Type |
+|---|---|
+| id | UUID PK |
+| account_low | UUID FK accounts, CASCADE, index |
+| account_high | UUID FK accounts, CASCADE, index |
+| requester_id | UUID (l'un des deux comptes) |
+| status | VARCHAR : `pending` ou `accepted` |
+| created_at | TIMESTAMPTZ |
+| responded_at | TIMESTAMPTZ nullable |
+
+Contraintes : `uq_friendships_account_low_account_high`, `ck_friendships_ordered_pair`
+(`account_low < account_high`), `ck_friendships_status_valid`, `ck_friendships_requester_in_pair`.
+Une seule ligne par paire, quel que soit le sens : la demande est insérée avec
+`ON CONFLICT DO NOTHING`, puis la ligne existante est relue `FOR UPDATE`. Un refus supprime la
+ligne. Supprimer un compte supprime ses amitiés.
 
 ## characters
 

@@ -1,3 +1,18 @@
+# Vérifications V0.6.3
+
+Environnement : Linux, Python 3.12, PostgreSQL 16 (serveur local), Godot 4.7.2 stable officiel.
+Images Docker non construites (Docker Hub inaccessible depuis cet environnement).
+
+| Vérification | Résultat |
+|---|---|
+| pytest (25 tests précédents + 7 tests amis : demande/acceptation/liste avec classe, introuvable/soi-même/casse, refus puis nouvelle demande immédiate, demandes croisées, demandes simultanées en parallèle, retrait/annulation/route interne, limite 30 par heure) | 32/32 OK |
+| Demandes simultanées A→B et B→A (threads) : une seule amitié, aucun interblocage, 3 exécutions | OK |
+| alembic upgrade 0002 → 0003 sur la base de développement, `alembic check` | OK |
+| ruff check, ruff format --check | OK |
+| `tests/e2e_comptes.sh` du jeu 0.6.3 contre cette API (uvicorn) : connexion permanente, demande d'ami acceptée, présence, invitation et salon rejoint, serveur de jeu relancé pendant le menu | OK |
+
+À effectuer chez toi : build Docker Desktop, parcours Windows complet.
+
 # Vérifications V0.6.0
 
 Environnement : Linux, Python 3.12, PostgreSQL 16 (serveur local), Godot 4.7.2 stable officiel.

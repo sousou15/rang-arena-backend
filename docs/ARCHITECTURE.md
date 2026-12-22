@@ -1,4 +1,4 @@
-# Architecture V0.6
+# Architecture V0.6.3
 
 ## Services
 
@@ -105,6 +105,23 @@ sequenceDiagram
   (stockée dans le coffre du système) ; tickets et serveur de jeu ne changent pas.
 - Avant Internet : HTTPS devant l'API, DTLS pour ENet (tickets et jetons circulent en clair
   aujourd'hui), revue de sécurité.
+
+## Amis, présence et invitations (V0.6.3)
+
+- L'API stocke les amitiés (demandes, acceptations). Elle ne connaît pas la présence.
+- Le client garde une connexion ENet permanente au serveur de jeu dès la connexion au compte.
+  À l'accueil, le serveur lit la liste d'amis (`GET /internal/accounts/{id}/friends`) et envoie
+  la présence des amis connectés ; il diffuse ensuite les changements (en ligne, en salon,
+  en combat, hors ligne).
+- Après une action sur les amis dans l'API, le client prévient le serveur de jeu (`amis_maj`),
+  qui relit les deux listes.
+- Les invitations passent uniquement par le serveur de jeu : entre amis, vers le salon de
+  l'invitant, valables 60 s.
+- Si le serveur de jeu est arrêté, le menu, les personnages, l'historique et la liste d'amis
+  restent disponibles par l'API (statuts affichés comme indisponibles).
+- Le verrou du compte courant est `FOR NO KEY UPDATE` : il sérialise les requêtes d'un compte
+  sans bloquer les insertions qui référencent ce compte (clés étrangères).
+- Avec plusieurs serveurs de jeu, la présence devra être partagée (table de présence ou bus).
 
 ## Décisions supplémentaires
 

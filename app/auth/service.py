@@ -20,17 +20,20 @@ LOG = logging.getLogger(__name__)
 
 
 def locked_account(db: Session, account_id: UUID) -> Account | None:
+    # FOR NO KEY UPDATE: serialises operations on one account (it conflicts with itself)
+    # without blocking foreign keys from other accounts' rows (friendships), which
+    # FOR UPDATE would turn into deadlocks when two players add each other.
     return db.scalar(
         select(Account)
         .where(Account.id == account_id)
-        .with_for_update()
+        .with_for_update(key_share=True)
         .execution_options(populate_existing=True)
     )
 
 
 def by_email(db: Session, email: str, *, lock: bool = False) -> Account | None:
     stmt = select(Account).where(Account.email == email)
-    return db.scalar(stmt.with_for_update() if lock else stmt)
+    return db.scalar(stmt.with_for_update(key_share=True) if lock else stmt)
 
 
 def revoke_sessions(db: Session, account_id: UUID) -> None:

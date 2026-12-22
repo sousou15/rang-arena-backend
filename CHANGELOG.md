@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.6.3
+
+- Amis (jeu `rang-arena` 0.6.3) : table `friendships` (migration `0003`), une ligne par paire
+  ordonnée de comptes, statut `pending` ou `accepted`.
+- `GET /friends`, `POST /friends/requests` (`Nom#0042`), `POST /friends/{id}/accept`,
+  `POST /friends/{id}/decline`, `DELETE /friends/{id}`.
+- Règles : une seule demande en attente par paire ; deux demandes croisées deviennent une amitié ;
+  un refus supprime la demande et autorise une nouvelle demande immédiatement ; 30 demandes par
+  heure et par compte. Pas de blocage pour l’instant.
+- `GET /internal/accounts/{id}/friends` (clé serveur) : liste lue par le serveur de jeu pour la
+  présence et les invitations.
+- Verrou du compte courant : `SELECT … FOR NO KEY UPDATE` au lieu de `FOR UPDATE`
+  (`locked_account`, `by_email(lock=True)`). Une insertion avec clé étrangère vers `accounts`
+  prend un verrou KEY SHARE, incompatible avec FOR UPDATE : deux comptes qui s’ajoutaient au même
+  instant se bloquaient mutuellement (interblocage). La sérialisation des requêtes d’un même
+  compte est inchangée.
+
 ## 0.6.0
 
 - Intégration avec le jeu Godot `rang-arena` 0.6.

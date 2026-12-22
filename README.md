@@ -1,11 +1,13 @@
-# Rang Arena Backend — V0.6.0
+# Rang Arena Backend — V0.6.3
 
 API REST indépendante du jeu Godot. Comptes vérifiés par email, sessions, personnages,
 configuration des sorts, historique et statistiques PvP dans PostgreSQL.
 
 Depuis la V0.6, le jeu `sousou15/rang-arena` 0.6 se connecte à cette API : connexion, personnages,
 tickets de jeu, résultats officiels et historique. Le launcher, le site public et l'hébergement
-seront développés séparément. Tout le contenu du jeu est gratuit
+seront développés séparément.
+La V0.6.3 ajoute les amis (`Nom#0042`), lus par le jeu 0.6.3 pour la présence et les invitations
+privées (migration `0003`, appliquée par `alembic upgrade head` au démarrage comme les autres). Tout le contenu du jeu est gratuit
 pour cette première version. Ce projet est destiné aux essais locaux.
 
 ## 1. Prérequis
