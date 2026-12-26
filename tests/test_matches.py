@@ -135,3 +135,64 @@ def test_5v5(client):
     for i, h in enumerate(headers):
         totals = http.get(path("/statistics/me"), headers=h).json()
         assert totals["games"] == 1 and totals["wins"] == int(i < 5)
+
+
+def test_class_statistics(client):
+    http, inbox = client
+    a = account(http, inbox)
+    b = account(http, inbox, "b@rang.test")
+    other = account(http, inbox, "c@rang.test")
+    fire = character(http, a)
+    healer = character(http, a, "Soigneuse", class_id="lieur")
+    rival = character(http, b, "OtherHero", class_id="siphon")
+    url = path("/internal/matches")
+    assert http.get(path("/statistics/me/classes"), headers=a).json() == []
+    for payload in [
+        result(fire["id"], rival["id"]),
+        result(fire["id"], rival["id"], winner=1),
+        result(healer["id"], rival["id"]),
+        result(healer["id"], rival["id"], winner=None, status="cancelled"),
+        result(healer["id"], None, mode="training"),
+    ]:
+        r = http.post(url, headers=server_headers(), json=payload)
+        assert r.status_code == 201, r.text
+    expected = [
+        {
+            "class_id": "flambeur",
+            "games": 2,
+            "wins": 1,
+            "losses": 1,
+            "draws": 0,
+            "win_rate": 50.0,
+            "damage_dealt": 600,
+            "damage_taken": 400,
+            "healing_done": 20,
+            "shields_given": 40,
+        },
+        {
+            "class_id": "lieur",
+            "games": 1,
+            "wins": 1,
+            "losses": 0,
+            "draws": 0,
+            "win_rate": 100.0,
+            "damage_dealt": 300,
+            "damage_taken": 200,
+            "healing_done": 10,
+            "shields_given": 20,
+        },
+    ]
+    assert http.get(path("/statistics/me/classes"), headers=a).json() == expected
+    rows_b = http.get(path("/statistics/me/classes"), headers=b).json()
+    assert [(r["class_id"], r["games"], r["wins"]) for r in rows_b] == [("siphon", 3, 1)]
+    assert http.get(path("/statistics/me/classes"), headers=other).json() == []
+    assert http.get(path("/statistics/me/classes")).status_code == 401
+    assert (
+        http.delete(
+            path(f"/characters/{fire['id']}"), headers=a, params={"confirm": "true"}
+        ).status_code
+        == 204
+    )
+    assert http.get(path("/statistics/me/classes"), headers=a).json() == expected
+    totals = http.get(path("/statistics/me"), headers=a).json()
+    assert totals["games"] == sum(r["games"] for r in expected)

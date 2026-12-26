@@ -132,6 +132,11 @@ Limite : 120 tickets par heure et par compte.
 | GET | /matches/{id} | Bearer |
 | GET | /statistics/me | Bearer |
 | GET | /statistics/characters/{id} | Bearer |
+| GET | /statistics/me/classes | Bearer |
+
+`/statistics/me/classes` (V0.6.6) renvoie une liste, une entrée par classe jouée par le compte :
+`{class_id, games, wins, losses, draws, win_rate, damage_dealt, damage_taken, healing_done,
+shields_given}`, la classe la plus jouée en premier. Liste vide si aucun combat compté.
 
 Chaque match porte `own_character_id` : le personnage du compte qui consulte (les identifiants de
 compte des autres participants ne sont jamais exposés).

@@ -1,3 +1,16 @@
+# Vérifications V0.6.6
+
+Environnement : Linux, Python 3.12, PostgreSQL 16 (serveur local), Godot 4.7.2 stable officiel.
+
+| Vérification | Résultat |
+|---|---|
+| pytest (32 tests précédents + `test_class_statistics` : liste vide, deux classes avec victoires/défaites, annulé et entraînement ignorés, isolation entre comptes, 401 sans token, personnage supprimé conservé, somme égale à `/statistics/me`) | 33/33 OK |
+| ruff check, ruff format --check | OK |
+| `tests/e2e_comptes.sh` du jeu 0.6.6 contre cette API (uvicorn), dont l’historique de joueur8 avec les statistiques par classe | 18/18 OK |
+| `GET /statistics/me/classes` lu par le jeu (compte joueur1, 15 parties) : une ligne Flambeur, 93 % de victoires | OK |
+
+À effectuer chez toi : build Docker Desktop.
+
 # Vérifications V0.6.3
 
 Environnement : Linux, Python 3.12, PostgreSQL 16 (serveur local), Godot 4.7.2 stable officiel.

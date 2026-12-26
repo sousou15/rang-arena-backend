@@ -11,3 +11,7 @@ class Statistics(BaseModel):
     damage_taken: int
     healing_done: int
     shields_given: int
+
+
+class ClassStatistics(Statistics):
+    class_id: str

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.6
+
+- `GET /statistics/me/classes` (jeu `rang-arena` 0.6.6, page Historique) : une ligne par classe
+  jouée, mêmes champs que `/statistics/me` plus `class_id`, calculée en une requête PostgreSQL
+  (`GROUP BY class_id`). Même périmètre que les autres statistiques : combats privés terminés
+  uniquement, personnages supprimés compris. Tri : la plus jouée d’abord, puis par `class_id`.
+- Aucune migration, aucun changement des routes existantes.
+
 ## 0.6.3
 
 - Amis (jeu `rang-arena` 0.6.3) : table `friendships` (migration `0003`), une ligne par paire

@@ -33,6 +33,7 @@ L'ordre des sorts est celui de Godot (6 de classe dans l'ordre du catalogue, pui
 V0.6.3 = amis (`friendships`, migration 0003) ; présence et invitations gérées par le serveur de
 jeu. Le verrou de compte est `FOR NO KEY UPDATE` : ne pas revenir à `FOR UPDATE` (interblocage
 avec les clés étrangères vers `accounts`).
+V0.6.6 = `GET /statistics/me/classes` (stats par classe pour l'historique du jeu), sans migration.
 V0.7 = launcher, design Rang Arena (mauve/cuivre/doré), projet indépendant.
 
 Lancer : docker compose up -d --build --wait
